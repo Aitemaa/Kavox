@@ -1,4 +1,4 @@
-# Kavox Soundboard: Technical Design
+# Lyra Audio: Technical Design
 
 | | |
 |---|---|
@@ -10,19 +10,19 @@
 
 ## 1. Overview
 
-Kavox is a Tauri 2 desktop app. A Rust core owns all audio work: it decodes clips, mixes them with the user's mic, and writes the result into a virtual audio device that voice apps use as a microphone. A second output sends the clips to the user's headphones. A web UI (React + TypeScript) talks to the core through Tauri commands and events.
+Lyra is a Tauri 2 desktop app. A Rust core owns all audio work: it decodes clips, mixes them with the user's mic, and writes the result into a virtual audio device that voice apps use as a microphone. A second output sends the clips to the user's headphones. A web UI (React + TypeScript) talks to the core through Tauri commands and events.
 
 ```mermaid
 flowchart LR
-    subgraph Kavox
+    subgraph Lyra
         UI[Web UI<br/>React] <-->|commands / events| CTRL[Control thread]
-        CTL[kavoxctl CLI] -->|local socket| CTRL
+        CTL[lyractl CLI] -->|local socket| CTRL
         HK[Global hotkeys] --> CTRL
         CTRL -->|lock-free queues| VR[Virtual renderer]
         CTRL -->|lock-free queues| MR[Monitor renderer]
         MIC[Mic capture] -->|ring buffer| VR
     end
-    VR --> VDEV[Virtual device<br/>CABLE Input / kavox_sink]
+    VR --> VDEV[Virtual device<br/>CABLE Input / lyra_sink]
     VDEV --> APPS[Discord · OBS · games]
     MR --> HP[Headphones]
 ```
@@ -41,7 +41,7 @@ flowchart LR
 | Loudness (P1) | **ebur128** | Integrated LUFS for normalization |
 | Hotkeys | **tauri-plugin-global-shortcut** | `RegisterHotKey` on Windows, X11 on Linux |
 | Single instance | **tauri-plugin-single-instance** | Second launch focuses the existing window |
-| Local IPC | **interprocess** | Named pipe on Windows, Unix socket on Linux, for `kavoxctl` |
+| Local IPC | **interprocess** | Named pipe on Windows, Unix socket on Linux, for `lyractl` |
 | Key injection (P1) | **windows** crate (`SendInput`) | PTT assist |
 | Logging | **tracing** + **tracing-appender** | Structured logs, daily rolling file |
 | Frontend | **React 18 + TypeScript + Vite**, **Zustand** for state, **dnd-kit** for reordering | Familiar, small, well supported |
@@ -56,9 +56,9 @@ flowchart LR
 ## 3. Repository layout
 
 ```
-Kavox/
+lyra/
 ├── crates/
-│   ├── kavox-core/          # audio engine, library, settings; no Tauri dependency
+│   ├── lyra-core/          # audio engine, library, settings; no Tauri dependency
 │   │   ├── src/
 │   │   │   ├── engine/      # renderer (mixer + voices), mic drift, limiter, meters, gain smoothing
 │   │   │   ├── backend/     # AudioBackend trait + wasapi.rs + pulse.rs (+ null.rs elsewhere)
@@ -68,15 +68,15 @@ Kavox/
 │   │   │   ├── settings.rs
 │   │   │   └── persist.rs   # atomic JSON writes, .bak recovery, schema migrations
 │   │   └── examples/spike/  # M0 prototype; its `probe` command measures trigger→mic latency
-│   ├── kavox-ipc/           # local socket protocol shared by the app and kavoxctl
-│   └── kavoxctl/            # tiny CLI: play / stop / stop-all / mute / list
+│   ├── lyra-ipc/           # local socket protocol shared by the app and lyractl
+│   └── lyractl/            # tiny CLI: play / stop / stop-all / mute / list
 ├── src-tauri/               # Tauri app: commands, events, tray, hotkeys, signals
 ├── src/                     # React frontend (+ preview.tsx: UI with a mocked backend)
 ├── docs/
 └── assets/
 ```
 
-Keeping the engine in `kavox-core` lets it be unit tested without a webview. The IPC types live in their own crate so `kavoxctl` stays tiny and starts in milliseconds.
+Keeping the engine in `lyra-core` lets it be unit tested without a webview. The IPC types live in their own crate so `lyractl` stays tiny and starts in milliseconds.
 
 ## 4. Threads
 
@@ -89,7 +89,7 @@ Keeping the engine in `kavox-core` lets it be unit tested without a webview. The
 | **Mic capture** | **Yes** | Pushes mic samples into the mic ring buffer |
 | **Loader pool** | No | Decodes and resamples clips (2 worker threads) |
 | **Device watcher** | No | Polls devices every 2 s, triggers stream rebuilds |
-| **IPC server** | No | Accepts `kavoxctl` connections |
+| **IPC server** | No | Accepts `lyractl` connections |
 
 On Windows the real-time threads are cpal's WASAPI callback threads. On Linux they are our own threads looping blocking `pa_simple` reads/writes, promoted to real-time priority via rtkit when available.
 
@@ -281,7 +281,7 @@ pub trait AudioBackend {
 - Uses each device's default shared-mode period (usually 10 ms) and native sample format (f32, i16, i32 or u16).
 - **Virtual device detection:** match render device names, in order of preference:
 
-  | Product | Kavox writes to (render) | Voice app selects (capture) |
+  | Product | Lyra writes to (render) | Voice app selects (capture) |
   |---|---|---|
   | VB-CABLE | `CABLE Input (VB-Audio Virtual Cable)` | `CABLE Output (VB-Audio Virtual Cable)` |
   | VB-CABLE A/B | `CABLE-A Input …`, `CABLE-B Input …` | `CABLE-A Output …`, `CABLE-B Output …` |
@@ -289,24 +289,24 @@ pub trait AudioBackend {
 
   Matching is by substring so localized suffixes still work. Users can pick any render device manually.
 - **Default device check:** if the system default render device is a virtual cable, `virtual_device_status` returns `CableIsDefaultOutput`, and the UI warns that all PC audio is going into the mic.
-- The setup wizard links to the official VB-CABLE download page; Kavox never downloads or installs drivers itself.
+- The setup wizard links to the official VB-CABLE download page; Lyra never downloads or installs drivers itself.
 
 ### 6.2 Linux (PulseAudio / PipeWire)
 
-Kavox creates its own virtual mic on start and removes it on exit, using libpulse's module API (no shelling out to `pactl`, which isn't always installed):
+Lyra creates its own virtual mic on start and removes it on exit, using libpulse's module API (no shelling out to `pactl`, which isn't always installed):
 
 ```
-module-null-sink    sink_name=kavox_sink   sink_properties=device.description="Kavox (internal)"
-module-remap-source master=kavox_sink.monitor source_name=kavox_mic source_properties=device.description="Kavox Mic"
+module-null-sink    sink_name=lyra_sink   sink_properties=device.description="Lyra (internal)"
+module-remap-source master=lyra_sink.monitor source_name=lyra_mic source_properties=device.description="Lyra Mic"
 ```
 
 - The **null sink** is where the virtual renderer writes.
 - The **remap source** exposes the sink's monitor as a normal microphone. This matters because Chromium-based apps (including Discord) hide monitor sources from their input list.
 - Module indexes are stored and unloaded on clean exit.
-- **Crash recovery:** on startup, list loaded modules and unload any whose arguments contain `sink_name=kavox_sink` or `source_name=kavox_mic` before creating fresh ones.
+- **Crash recovery:** on startup, list loaded modules and unload any whose arguments contain `sink_name=lyra_sink` or `source_name=lyra_mic` before creating fresh ones.
 - Streams use `pa_simple` with `tlength`/`fragsize` set for ~10 ms periods. Mic capture targets the user's chosen source or `@DEFAULT_SOURCE@`; monitor targets the chosen sink or `@DEFAULT_SINK@`.
 - Not done yet: real-time priority through rtkit. Stream threads currently run at normal priority, which PipeWire tolerates well at 20 ms buffers.
-- SIGINT, SIGTERM and SIGHUP quit through Tauri, so logging out still removes Kavox Mic.
+- SIGINT, SIGTERM and SIGHUP quit through Tauri, so logging out still removes Lyra Mic.
 - Test the property quoting in module arguments on both PulseAudio and pipewire-pulse; they parse it slightly differently.
 
 ## 7. Hotkeys and remote control
@@ -317,22 +317,22 @@ module-remap-source master=kavox_sink.monitor source_name=kavox_mic source_prope
 - Windows uses `RegisterHotKey`, which works in fullscreen games and **consumes the key system-wide**. Hence the PRD's warning for modifier-less letter/number keys (KEY-5).
 - Holding a key fires repeated presses on some setups; the handler ignores a `Pressed` for a shortcut that hasn't seen `Released`.
 - Registration failure (combo owned by another app) is returned to the UI as `HotkeyTaken`.
-- Linux: the plugin supports X11 only. On Wayland, hotkeys are disabled and Settings shows the `kavoxctl` binding guide. P1: implement the XDG `GlobalShortcuts` portal (via `ashpd`) where the desktop supports it.
+- Linux: the plugin supports X11 only. On Wayland, hotkeys are disabled and Settings shows the `lyractl` binding guide. P1: implement the XDG `GlobalShortcuts` portal (via `ashpd`) where the desktop supports it.
 
-### 7.2 `kavoxctl` and the IPC protocol
+### 7.2 `lyractl` and the IPC protocol
 
-`kavoxctl` is a separate, tiny binary (no GUI runtime, starts in a few ms), so compositor bindings stay within the latency budget.
+`lyractl` is a separate, tiny binary (no GUI runtime, starts in a few ms), so compositor bindings stay within the latency budget.
 
 ```
-kavoxctl play <name|id>         kavoxctl stop <name|id>
-kavoxctl stop-all               kavoxctl mute [on|off|toggle]
-kavoxctl list                   kavoxctl boards
-kavoxctl board <name|id>        kavoxctl voice on|off|<preset>
-kavoxctl voice pitch <st>       kavoxctl status
-kavoxctl mcp
+lyractl play <name|id>         lyractl stop <name|id>
+lyractl stop-all               lyractl mute [on|off|toggle]
+lyractl list                   lyractl boards
+lyractl board <name|id>        lyractl voice on|off|<preset>
+lyractl voice pitch <st>       lyractl status
+lyractl mcp
 ```
 
-- Transport: named pipe `kavox-<USERNAME>` on Windows, `$XDG_RUNTIME_DIR/kavox.sock` on Linux.
+- Transport: named pipe `lyra-<USERNAME>` on Windows, `$XDG_RUNTIME_DIR/lyra.sock` on Linux.
 - Protocol (`v: 1`): one JSON object per line, request/response. Commands: `play`, `stop`, `stop-all`, `mute`, `list`, `show`, `status`, `list-boards`, `set-board`, `set-voice`, and `set-mixer`.
 
   ```json
@@ -342,17 +342,17 @@ kavoxctl mcp
   ```
 
 - Name matching (sounds and boards): exact id, then case-insensitive exact name, then a unique prefix. Ambiguous matches return an error listing candidates.
-- If Kavox isn't running, `kavoxctl` exits with code 2 and a message.
+- If Lyra isn't running, `lyractl` exits with code 2 and a message.
 
 Example Hyprland binding:
 
 ```
-bind = , F13, exec, kavoxctl play airhorn
+bind = , F13, exec, lyractl play airhorn
 ```
 
-### 7.3 MCP server (`kavoxctl mcp`)
+### 7.3 MCP server (`lyractl mcp`)
 
-`kavoxctl mcp` runs a stdio Model Context Protocol (MCP) server speaking newline-delimited JSON-RPC 2.0 directly over `stdin`/`stdout` with no additional runtime dependencies (reusing `serde` and `serde_json` already in the workspace). Every tool call and resource read translates into a `kavox-ipc` request against the running Kavox app, so changes to playback, active board, mic mute, voice changer, and mixer gains are reflected live in the UI. See [MCP.md](MCP.md) for client setup and the full tool/resource reference.
+`lyractl mcp` runs a stdio Model Context Protocol (MCP) server speaking newline-delimited JSON-RPC 2.0 directly over `stdin`/`stdout` with no additional runtime dependencies (reusing `serde` and `serde_json` already in the workspace). Every tool call and resource read translates into a `lyra-ipc` request against the running Lyra app, so changes to playback, active board, mic mute, voice changer, and mixer gains are reflected live in the UI. See [MCP.md](MCP.md) for client setup and the full tool/resource reference.
 
 ## 8. PTT assist (P1, Windows)
 
@@ -368,13 +368,13 @@ Many Discord users use push-to-talk, so sounds aren't transmitted unless the key
 
 ### 9.1 Locations
 
-Using Tauri's path resolver with bundle identifier `io.github.aitemaa.kavox`:
+Using Tauri's path resolver with bundle identifier `io.github.aitemaa.lyra`:
 
 | What | Windows | Linux |
 |---|---|---|
-| Settings, boards | `%APPDATA%\io.github.aitemaa.kavox\` | `~/.config/io.github.aitemaa.kavox/` |
-| Sound files | `%APPDATA%\io.github.aitemaa.kavox\sounds\` | `~/.local/share/io.github.aitemaa.kavox/sounds/` |
-| Logs | `%LOCALAPPDATA%\io.github.aitemaa.kavox\logs\` | `~/.local/share/io.github.aitemaa.kavox/logs/` |
+| Settings, boards | `%APPDATA%\io.github.aitemaa.lyra\` | `~/.config/io.github.aitemaa.lyra/` |
+| Sound files | `%APPDATA%\io.github.aitemaa.lyra\sounds\` | `~/.local/share/io.github.aitemaa.lyra/sounds/` |
+| Logs | `%LOCALAPPDATA%\io.github.aitemaa.lyra\logs\` | `~/.local/share/io.github.aitemaa.lyra/logs/` |
 
 ### 9.2 `boards.json`
 
@@ -444,7 +444,7 @@ IDs are ULIDs. Importing a file whose SHA-256 already exists offers to reuse the
 
 - Writes are debounced (500 ms) and atomic: write `*.tmp`, fsync, rename over the original.
 - After a successful load, the previous good file is kept as `*.bak`.
-- If a file fails to parse, Kavox loads `*.bak`, renames the broken file to `*.corrupt-<timestamp>`, and shows a notice.
+- If a file fails to parse, Lyra loads `*.bak`, renames the broken file to `*.corrupt-<timestamp>`, and shows a notice.
 - `schema` is migrated forward by a chain of `migrate_vN_to_vN+1` functions; newer-than-known schema versions open read-only with a warning.
 
 ## 10. Frontend
@@ -501,8 +501,8 @@ type VirtualDeviceStatus =
 
 ## 12. Errors, logging and diagnostics
 
-- `thiserror` for typed errors in `kavox-core`, mapped to `ApiError` at the Tauri boundary. No `unwrap` outside tests and startup invariants.
-- `tracing` to a daily rolling file, 7 files kept. Default level `info`, `KAVOX_LOG=debug` to raise it.
+- `thiserror` for typed errors in `lyra-core`, mapped to `ApiError` at the Tauri boundary. No `unwrap` outside tests and startup invariants.
+- `tracing` to a daily rolling file, 7 files kept. Default level `info`, `LYRA_LOG=debug` to raise it.
 - Audio threads never log; the control thread logs underrun and drop counters once per minute when non-zero.
 - `copy_diagnostics` returns app and OS versions, backend, device list, selected devices and rates, buffer sizes, underrun counts and the last 50 log lines. File paths are reduced to file names.
 
@@ -515,7 +515,7 @@ type VirtualDeviceStatus =
 | `Play` enqueued → audible at device | ≤ 1 output period + device latency (≈ 10–25 ms) |
 | Idle (tray, no playback) | Renderers keep running but mix only the mic; UI events off while hidden |
 
-Measured with `criterion` benches for `render()` and with `tools/latency-probe` end to end: it sends a `play` over IPC for a click clip and records the loopback (`CABLE Output` on Windows, `kavox_mic` on Linux) to time the onset.
+Measured with `criterion` benches for `render()` and with `tools/latency-probe` end to end: it sends a `play` over IPC for a click clip and records the loopback (`CABLE Output` on Windows, `lyra_mic` on Linux) to time the onset.
 
 ## 14. Future: removing the VB-CABLE dependency
 
@@ -539,7 +539,7 @@ The backend trait already treats the virtual device as just another output, so a
 - **No-alloc:** `render()` runs under `assert_no_alloc` in tests.
 - **Decoder:** fixture file per format, plus truncated and garbage files (must return errors, never panic).
 - **Persistence:** atomic writes, `.bak` recovery, schema migration, unknown future schema.
-- **IPC:** `kavoxctl` against an in-process server; name matching rules.
+- **IPC:** `lyractl` against an in-process server; name matching rules.
 - **Benchmarks:** `criterion` for `render()`; CI fails on a > 20% regression.
 - Plus `cargo fmt --check`, `clippy -D warnings`, frontend `tsc` and `eslint`.
 
@@ -549,7 +549,7 @@ The backend trait already treats the virtual device as just another output, so a
 |---|---|---|---|
 | Windows 10 22H2 | VB-CABLE | Discord, OBS | Wizard, WebView2 bootstrap, SmartScreen |
 | Windows 11 24H2 | VB-CABLE, VoiceMeeter | Discord, OBS, a fullscreen game | In-game hotkeys, device unplug, 8 h soak |
-| Ubuntu 24.04 GNOME (Wayland) | PipeWire | Discord, OBS | Virtual mic lifecycle, `kavoxctl` bindings |
+| Ubuntu 24.04 GNOME (Wayland) | PipeWire | Discord, OBS | Virtual mic lifecycle, `lyractl` bindings |
 | Fedora KDE (Wayland) | PipeWire | Discord | Portal hotkeys (v0.2) |
 | CachyOS Hyprland | PipeWire | Discord | Compositor bindings, crash recovery |
 | Any distro | PulseAudio (no PipeWire) | Discord | Module quoting, latency |
@@ -557,9 +557,9 @@ The backend trait already treats the virtual device as just another output, so a
 ## 16. Packaging and release
 
 - **Windows:** Tauri NSIS installer, per-user install (no admin needed). WebView2 via the download bootstrapper. Code signing through the SignPath Foundation's free program for open-source projects (apply before v0.1); unsigned builds until approved.
-- **Linux:** AppImage, `.deb` and `.rpm` from the Tauri bundler; AUR `kavox-bin` package (v0.2). Runtime dependencies: `webkit2gtk-4.1`, `libpulse` (provided by PulseAudio or pipewire-pulse).
-- `kavoxctl` ships inside both packages and is put on `PATH` (Linux packages) or next to the app (Windows, with an optional "Add to PATH" installer checkbox).
-- **CI release:** pushing a `v*` tag runs `tauri-action` on Windows and Linux runners, builds bundles and `kavoxctl`, and uploads them to a draft GitHub release.
+- **Linux:** AppImage, `.deb` and `.rpm` from the Tauri bundler; AUR `lyra-bin` package (v0.2). Runtime dependencies: `webkit2gtk-4.1`, `libpulse` (provided by PulseAudio or pipewire-pulse).
+- `lyractl` ships inside both packages and is put on `PATH` (Linux packages) or next to the app (Windows, with an optional "Add to PATH" installer checkbox).
+- **CI release:** pushing a `v*` tag runs `tauri-action` on Windows and Linux runners, builds bundles and `lyractl`, and uploads them to a draft GitHub release.
 - **Updates (P1):** `tauri-plugin-updater` with a signed update manifest on GitHub releases. Only checks when the user opted in, and asks before installing.
 
 ## 17. Implementation plan
@@ -568,10 +568,10 @@ Estimates are focused working days for one developer.
 
 | Milestone | Days | Scope | Exit criteria |
 |---|---|---|---|
-| **M0: Spike** | 2–3 | Throwaway CLI in `kavox-core`: play a WAV into `CABLE Input` (Windows) and `kavox_sink` (Linux) with mic passthrough | A friend on Discord hears clip + voice on both OSes; latency measured |
+| **M0: Spike** | 2–3 | Throwaway CLI in `lyra-core`: play a WAV into `CABLE Input` (Windows) and `lyra_sink` (Linux) with mic passthrough | A friend on Discord hears clip + voice on both OSes; latency measured |
 | **M1: Engine** | 5–7 | Renderer, voices, commands, retrigger, gains, limiter, meters, drift resampler, clip decode/resample/cache, backends behind the trait | All §15.1 engine tests pass; bench within budget; 1 h soak without underruns |
 | **M2: App shell** | 4–5 | Tauri scaffold, import + library copy, persistence, pad grid, pad editor, bottom bar, device settings | Board survives restart; playback from UI on both OSes |
-| **M3: Control** | 3–4 | Global hotkeys + recorder + conflicts, Stop all / Mute hotkeys, tray, single instance, `kavoxctl` + IPC | Hotkeys work in a fullscreen game on Windows; `kavoxctl` works on Hyprland |
+| **M3: Control** | 3–4 | Global hotkeys + recorder + conflicts, Stop all / Mute hotkeys, tray, single instance, `lyractl` + IPC | Hotkeys work in a fullscreen game on Windows; `lyractl` works on Hyprland |
 | **M4: Platform** | 3–4 | Setup wizard (both OSes), virtual device detection and default-output warning, Linux module lifecycle + crash recovery, device hot-plug | Fresh Windows VM to working Discord setup in < 5 min |
 | **M5: Release** | 3–4 | Logging, diagnostics, error banners, accessibility pass, installers, CI release pipeline, signing application, manual matrix | All P0 requirements met; v0.1 tagged |
 
@@ -584,4 +584,4 @@ Total for v0.1: roughly 4 weeks of focused work.
 1. Does cpal's WASAPI backend accept a 10 ms fixed buffer on VB-CABLE, or do we need the default period? (Answer in M0.)
 2. Is `pa_simple` latency good enough on PipeWire, or should the Linux backend move to native `pipewire-rs` streams? (Answer in M0/M1.)
 3. Store clips as i16 instead of f32 to halve cache memory? Only if NFR-5 is at risk.
-4. Should `kavoxctl` also be able to launch Kavox when it isn't running?
+4. Should `lyractl` also be able to launch Lyra when it isn't running?

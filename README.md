@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Kavox: free soundboard and voice changer" width="100%">
+  <img src="assets/banner.svg" alt="Lyra Audio: free soundboard and voice changer" width="100%">
 </p>
 
 <p align="center">
@@ -18,6 +18,7 @@
   <a href="docs/MCP.md">MCP</a> ·
   <a href="docs/PRD.md">PRD</a> ·
   <a href="docs/TECH.md">Tech design</a> ·
+  <a href="#the-k--a--r--e--l--i-suite">Suite</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -25,12 +26,12 @@
 
 A free, open-source soundboard and voice changer for Windows and Linux — written in native Rust with no browser or WebView runtime.
 
-Kavox = **Ka**rel + **vox** (Latin for "voice").
+**Lyra Audio** *(formerly Kavox)* is named after Orpheus's enchanted lyre, and is the **L** in the **K · A · R · E · L · I** native desktop suite.
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/soundboard-dark.png" alt="Kavox soundboard in the dark theme: a grid of pads with hotkeys and durations, one pad playing with a Stop button, and the mic, sounds and headphone faders along the bottom" width="100%">
+  <img src="docs/screenshots/soundboard-dark.png" alt="Lyra Audio soundboard in the dark theme with colored pads, hotkeys and the mixer strip">
 </p>
 
 <table>
@@ -52,43 +53,43 @@ Kavox = **Ka**rel + **vox** (Latin for "voice").
   </tr>
 </table>
 
-<sub>Rendered offscreen from Kavox's own UI code with made-up demo sounds (<code>KAVOX_SNAPSHOT_DIR=docs/screenshots cargo test -p kavox render_readme_screenshots</code>); no window or audio device is opened.</sub>
+<sub>Rendered offscreen from Lyra's own UI code with made-up demo sounds (<code>LYRA_SNAPSHOT_DIR=docs/screenshots cargo test -p lyra render_readme_screenshots</code>); no window or audio device is opened.</sub>
 
 ## What this repo is
 
-Most soundboard and voice changer apps keep their best features behind a subscription. Kavox aims to give you the core features with no payment or account:
+Most soundboard and voice changer apps keep their best features behind a subscription. Lyra Audio aims to give you the core features with no payment or account:
 
 - **Soundboard**: play audio clips into calls, games and streams with global hotkeys.
-- **Virtual microphone**: apps like Discord, OBS and games pick "Kavox" as their mic and hear your real voice mixed with the clips.
+- **Virtual microphone**: apps like Discord, OBS and games pick "Lyra Mic" as their mic and hear your real voice mixed with the clips.
 - **Voice changer**: change the pitch of your voice live with fun presets (Chipmunk, Giant, Wobbly and more) or a pitch dial. Robot, reverb and echo come later.
 
 ## How it works
 
-Kavox creates a virtual audio device, then mixes two things into it:
+Lyra creates a virtual audio device, then mixes two things into it:
 
 ```mermaid
 flowchart LR
-    mic[Real mic] --> mixer((Kavox mixer))
+    mic[Real mic] --> mixer((Lyra mixer))
     clips[Sound clips] --> mixer
-    mixer --> vmic[Kavox virtual mic]
+    mixer --> vmic[Lyra virtual mic]
     vmic --> apps[Discord · OBS · games]
 ```
 
-- **Windows:** Kavox writes into a virtual audio cable ([VB-CABLE](https://vb-audio.com/Cable/), free) and your voice app uses "CABLE Output" as its mic. Windows has no way for a normal app to create a mic device, so the cable is a one-time install.
-- **Linux:** Kavox creates its own "Kavox Mic" through PipeWire/PulseAudio when it starts and removes it when it quits.
+- **Windows:** Lyra writes into a virtual audio cable ([VB-CABLE](https://vb-audio.com/Cable/), free) and your voice app uses "CABLE Output" as its mic. Windows has no way for a normal app to create a mic device, so the cable is a one-time install.
+- **Linux:** Lyra creates its own "Lyra Mic" through PipeWire/PulseAudio when it starts and removes it when it quits.
 
 Details are in the [technical design](docs/TECH.md).
 
 ## Performance & footprint
 
-Kavox runs as a single native Rust process (`egui`/`eframe` + OpenGL) instead of embedding a WebView runtime. Measured head-to-head on Linux Wayland (`niri`) with the same board and settings:
+Lyra runs as a single native Rust process (`egui`/`eframe` + OpenGL) instead of embedding a WebView runtime. Measured head-to-head on Linux Wayland (`niri`) with the same board and settings:
 
 | Metric | Previous (Tauri 2 + WebKitGTK) | Native Rust (`egui`/`eframe`) | Change |
 |---|---:|---:|---:|
 | Total RAM (full process tree, RSS) | 478.4 MiB | **79.2 MiB** | **-83.4% (6.0× less)** |
-| OS processes | 3 (`kavox` + 2 WebKit) | **1** | **-66.7%** |
+| OS processes | 3 (app + 2 WebKit) | **1** | **-66.7%** |
 | Cold startup to IPC ready | 646 ms | **204 ms** | **3.2× faster** |
-| Release binary (`kavox`) | 15.87 MiB | **12.35 MiB** | **-22.2%** |
+| Release binary (`lyra`) | 15.87 MiB | **12.35 MiB** | **-22.2%** |
 | Linked shared libraries (`ldd`) | 157 | **23** | **-85.4%** |
 | External WebView runtime | WebKitGTK / WebView2 | **None** | **Eliminated** |
 | Build dependencies | Rust + Node.js + 93 npm pkgs | **Rust only** | **-100% npm** |
@@ -99,7 +100,7 @@ Kavox runs as a single native Rust process (`egui`/`eframe` + OpenGL) instead of
 
 Done:
 
-- **v0.1:** native Rust UI (`egui`/`eframe`), pads with drag-to-reorder, global hotkeys, mic passthrough with clock-drift correction, headphone monitor, setup wizard, tray, `kavoxctl` CLI (with [MCP server](docs/MCP.md))
+- **v0.1:** native Rust UI (`egui`/`eframe`), pads with drag-to-reorder, global hotkeys, mic passthrough with clock-drift correction, headphone monitor, setup wizard, tray, `lyractl` CLI (with [MCP server](docs/MCP.md))
 - **Voice changer:** pitch presets and dial, hear-myself monitoring, a hotkey per voice, tray toggle
 - **From v0.2:** multiple boards, loudness normalization, loop mode, launch on login
 
@@ -112,11 +113,11 @@ Next:
 
 ## Install
 
-There are no downloadable installers yet. The install scripts build Kavox from source and install it for your user only, with no admin rights needed. The first build takes about a minute.
+There are no downloadable installers yet. The install scripts build Lyra Audio from source and install it for your user only, with no admin rights needed. The first build takes about a minute.
 
 ### Windows 10 and 11
 
-1. Install [VB-CABLE](https://vb-audio.com/Cable/), the free virtual cable Kavox plays into so Discord and games can hear your sounds. Unzip it, right-click `VBCABLE_Setup_x64.exe`, choose **Run as administrator**, click **Install Driver**, and restart if asked.
+1. Install [VB-CABLE](https://vb-audio.com/Cable/), the free virtual cable Lyra plays into so Discord and games can hear your sounds. Unzip it, right-click `VBCABLE_Setup_x64.exe`, choose **Run as administrator**, click **Install Driver**, and restart if asked.
 2. Open PowerShell and run:
 
    ```powershell
@@ -125,12 +126,12 @@ There are no downloadable installers yet. The install scripts build Kavox from s
    powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -InstallDeps
    ```
 
-   `-InstallDeps` uses winget to install whatever is missing: Rust and the Visual Studio C++ build tools. If it installs anything, open a new PowerShell window, `cd` back into the Kavox folder, and run the same command without `-InstallDeps`.
+   `-InstallDeps` uses winget to install whatever is missing: Rust and the Visual Studio C++ build tools. If it installs anything, open a new PowerShell window, `cd` back into the repo folder, and run the same command without `-InstallDeps`.
 
    No git? On GitHub, choose **Code → Download ZIP**, unzip it, and run the script from that folder.
-3. Kavox opens when the install finishes and walks you through setup. Next time, start it from the Start menu.
+3. Lyra Audio opens when the install finishes and walks you through setup. Next time, start it from the Start menu.
 
-Kavox goes into `%LOCALAPPDATA%\Programs\Kavox`, and `kavoxctl` is on your PATH in new terminal windows.
+Lyra goes into `%LOCALAPPDATA%\Programs\Lyra`, and `lyractl` is on your PATH in new terminal windows.
 
 To uninstall:
 
@@ -148,13 +149,13 @@ cd Kavox
 
 `--deps` installs build dependencies with pacman, apt or dnf, and asks for your password. Leave it off if you already have Rust 1.95+ and the development packages for `libpulse` and `libxkbcommon`.
 
-This puts `kavox` and `kavoxctl` in `~/.local/bin` and adds Kavox to your app launcher. Set `PREFIX` to install somewhere else. Kavox needs PulseAudio, or PipeWire with pipewire-pulse. It creates its own "Kavox Mic" while it runs, so there's no driver to install.
+This puts `lyra` and `lyractl` in `~/.local/bin` and adds Lyra Audio to your app launcher. Set `PREFIX` to install somewhere else. Lyra needs PulseAudio, or PipeWire with pipewire-pulse. It creates its own "Lyra Mic" while it runs, so there's no driver to install.
 
-To uninstall, run `./scripts/install.sh --uninstall`. Your sounds and settings stay in `~/.config/io.github.aitemaa.kavox` and `~/.local/share/io.github.aitemaa.kavox` until you delete them.
+To uninstall, run `./scripts/install.sh --uninstall`. Your sounds and settings stay in `~/.config/io.github.aitemaa.lyra` and `~/.local/share/io.github.aitemaa.lyra` until you delete them.
 
 ### Updating
 
-To update on either platform, run `git pull` in the Kavox folder and run the install script again.
+To update on either platform, run `git pull` in the repo folder and run the install script again.
 
 ## Development
 
@@ -164,28 +165,41 @@ You only need Rust 1.95+.
 - **Windows:** [VB-CABLE](https://vb-audio.com/Cable/) to hear sounds in voice apps.
 
 ```sh
-cargo run -p kavox            # run the app
+cargo run -p lyra             # run the app
 cargo test --workspace        # engine, library, persistence, controller and UI tests
 cargo build --release         # optimized binaries in target/release/
 ```
 
 Other tools:
 
-- `cargo run -p kavoxctl -- play airhorn` controls a running Kavox (see Settings → Hotkeys for compositor bindings).
-- `kavoxctl mcp` exposes Kavox over stdio as an MCP (Model Context Protocol) server for AI assistants (playback, boards, mic mute, voice changer, mixer levels, and live status). See [docs/MCP.md](docs/MCP.md) for the full tool and resource reference. Example MCP client config:
+- `cargo run -p lyractl -- play airhorn` controls a running Lyra instance (see Settings → Hotkeys for compositor bindings).
+- `lyractl mcp` exposes Lyra over stdio as an MCP (Model Context Protocol) server for AI assistants (playback, boards, mic mute, voice changer, mixer levels, and live status). See [docs/MCP.md](docs/MCP.md) for the full tool and resource reference. Example MCP client config:
 
   ```json
   {
     "mcpServers": {
-      "kavox": {
-        "command": "kavoxctl",
+      "lyra": {
+        "command": "lyractl",
         "args": ["mcp"]
       }
     }
   }
   ```
 
-- `cargo run -p kavox-core --example spike -- probe` measures how long a sound takes to reach the virtual mic.
+- `cargo run -p lyra-core --example spike -- probe` measures how long a sound takes to reach the virtual mic.
+
+## The K · A · R · E · L · I Suite
+
+Lyra Audio is part of a six-app native Rust desktop suite by Ignatius Karel:
+
+| | App | CLI | Role |
+|---|---|---|---|
+| **K** | [Klio Pad](https://github.com/Aitemaa/Kadex) | `klio` | Instant native notepad & sticky notes |
+| **A** | [Argus Snap](https://github.com/Aitemaa/Kapix) | `argus` | Instant screenshot, annotation & OCR |
+| **R** | [Rhea Reel](https://github.com/Aitemaa/Karec) | `rhea` | Instant native replay & game clip recorder |
+| **E** | [Enki Darkroom](https://github.com/Aitemaa/Kalab) | `enki` | Instant native non-destructive photo editor |
+| **L** | **Lyra Audio** *(this repo)* | `lyra` | Free native soundboard & voice changer |
+| **I** | [Iris Loupe](https://github.com/Aitemaa/Kalux) | `iris` | Instant native image viewer |
 
 ## Not a goal
 
@@ -198,8 +212,8 @@ If you want something that works today on Linux: Soundux (soundboard), EasyEffec
 
 ## License
 
-Kavox is free software. You can use, change and share it under the [GNU General Public License v3.0 or later](LICENSE). If you share a changed version, you have to publish its source code under the same license.
+Lyra Audio is free software. You can use, change and share it under the [GNU General Public License v3.0 or later](LICENSE). If you share a changed version, you have to publish its source code under the same license.
 
 Copyright © 2026 Ignatius Karel.
 
-Discord, OBS, VB-CABLE, VoiceMeeter and other product names mentioned here are trademarks of their owners. Kavox is an independent project and isn't affiliated with or endorsed by any of them.
+Discord, OBS, VB-CABLE, VoiceMeeter and other product names mentioned here are trademarks of their owners. Lyra Audio is an independent project and isn't affiliated with or endorsed by any of them.

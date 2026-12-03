@@ -21,10 +21,10 @@ jobs:
         id: version
         shell: bash
         run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' crates/kavox/Cargo.toml | head -n1)
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' crates/lyra/Cargo.toml | head -n1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "${{ github.ref_type }}" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in crates/kavox/Cargo.toml. Bump the version, then tag again."
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in crates/lyra/Cargo.toml. Bump the version, then tag again."
             exit 1
           fi
 
@@ -32,16 +32,16 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Build Kavox and kavoxctl
-        run: cargo build --release -p kavox -p kavoxctl
+      - name: Build Lyra Audio and lyractl
+        run: cargo build --release -p lyra -p lyractl
 
       - name: Package Windows release zip
         shell: pwsh
         run: |
-          $stage = "target/release/kavox-${{ steps.version.outputs.version }}-windows-x64"
+          $stage = "target/release/lyra-${{ steps.version.outputs.version }}-windows-x64"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item target/release/kavox.exe $stage/
-          Copy-Item target/release/kavoxctl.exe $stage/
+          Copy-Item target/release/lyra.exe $stage/
+          Copy-Item target/release/lyractl.exe $stage/
           Copy-Item LICENSE $stage/
           Compress-Archive -Path "$stage/*" -DestinationPath "$stage.zip" -Force
 
@@ -49,7 +49,7 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
-          files: target/release/kavox-*-windows-x64.zip
+          files: target/release/lyra-*-windows-x64.zip
           draft: true
           generate_release_notes: true
 
@@ -57,6 +57,6 @@ jobs:
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v7
         with:
-          name: kavox-windows-x64
-          path: target/release/kavox-*-windows-x64.zip
+          name: lyra-windows-x64
+          path: target/release/lyra-*-windows-x64.zip
           if-no-files-found: error
