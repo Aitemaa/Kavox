@@ -15,5 +15,5 @@ strip = true
 lto = true
 codegen-units = 1
 
-[profile.release.package.kavox-core]
+[profile.release.package.lyra-core]
 opt-level = 3

@@ -1946,68 +1946,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kavox"
-version = "0.1.2"
-dependencies = [
- "auto-launch",
- "dirs 7.0.0",
- "eframe",
- "egui_kittest",
- "global-hotkey",
- "kavox-core",
- "kavox-ipc",
- "ksni",
- "open",
- "png",
- "rfd",
- "signal-hook",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "tray-icon",
- "winresource",
- "x11rb",
-]
-
-[[package]]
-name = "kavox-core"
-version = "0.0.0"
-dependencies = [
- "anyhow",
- "cpal",
- "ebur128",
- "libpulse-binding",
- "libpulse-simple-binding",
- "rtrb",
- "rubato",
- "serde",
- "serde_json",
- "sha2",
- "symphonia",
- "thiserror 2.0.21",
- "tracing",
- "ulid",
-]
-
-[[package]]
-name = "kavox-ipc"
-version = "0.0.0"
-dependencies = [
- "interprocess",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kavoxctl"
-version = "0.0.0"
-dependencies = [
- "kavox-ipc",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "keyboard-types"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2202,6 +2140,68 @@ name = "log"
 version = "0.4.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
+
+[[package]]
+name = "lyra"
+version = "0.1.2"
+dependencies = [
+ "auto-launch",
+ "dirs 7.0.0",
+ "eframe",
+ "egui_kittest",
+ "global-hotkey",
+ "ksni",
+ "lyra-core",
+ "lyra-ipc",
+ "open",
+ "png",
+ "rfd",
+ "signal-hook",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "tray-icon",
+ "winresource",
+ "x11rb",
+]
+
+[[package]]
+name = "lyra-core"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "cpal",
+ "ebur128",
+ "libpulse-binding",
+ "libpulse-simple-binding",
+ "rtrb",
+ "rubato",
+ "serde",
+ "serde_json",
+ "sha2",
+ "symphonia",
+ "thiserror 2.0.21",
+ "tracing",
+ "ulid",
+]
+
+[[package]]
+name = "lyra-ipc"
+version = "0.0.0"
+dependencies = [
+ "interprocess",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "lyractl"
+version = "0.0.0"
+dependencies = [
+ "lyra-ipc",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "mach2"

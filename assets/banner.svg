@@ -1,23 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Kavox: free soundboard and voice changer">
-  <defs><filter id="grain" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="4" result="noise"/><feColorMatrix in="noise" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="grey"/><feComponentTransfer in="grey" result="mask"><feFuncR type="linear" slope="0.883" intercept="0.443"/><feFuncG type="linear" slope="0.883" intercept="0.443"/><feFuncB type="linear" slope="0.883" intercept="0.443"/></feComponentTransfer><feComposite in="SourceGraphic" in2="mask" operator="arithmetic" k1="1" k2="0" k3="0" k4="0"/></filter></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Lyra Audio: free soundboard and voice changer">
+  <defs><filter id="grain" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="4" result="noise"/><feColorMatrix in="noise" type="matrix" values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1" result="grey"/><feComponentTransfer in="grey" result="mask"><feFuncR type="linear" slope="0.883" intercept="0.443"/><feFuncG type="linear" slope="0.883" intercept="0.443"/><feFuncB type="linear" slope="0.883" intercept="0.443"/></feComponentTransfer><feComposite in="SourceGraphic" in2="mask" operator="arithmetic" k1="1" k2="0" k3="0" k4="0"/></filter></defs>
   <rect width="1280" height="320" rx="24" fill="#141414"/>
-  <rect x="255.5" y="77.5" width="165" height="165" rx="37.125" fill="#222222"/>
+  <rect x="340.5" y="77.5" width="165" height="165" rx="37.125" fill="#222222"/>
+  <g transform="translate(335 72) scale(0.171875)" stroke="#4a4a4a" stroke-width="32" stroke-linecap="round" fill="none">
+    <path d="M499.1 488.1 A120 120 0 0 1 583.9 572.9"/>
+    <path d="M519.2 412.8 A198 198 0 0 1 659.2 552.8"/>
+    <path d="M539.4 337.4 A276 276 0 0 1 734.6 532.6"/>
+  </g>
   <g filter="url(#grain)">
-    <g transform="translate(250 72) scale(0.171875)" stroke="#ffffff" stroke-width="72" stroke-linecap="round">
-      <line x1="327.4" y1="268.0" x2="327.4" y2="756.0"/>
-      <line x1="497.2" y1="445.4" x2="688.6" y2="268.0"/>
-      <line x1="497.2" y1="578.6" x2="688.6" y2="756.0"/>
+    <g transform="translate(335 72) scale(0.171875)" stroke="#ffffff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <polyline points="316,268 316,756 660,756"/>
     </g>
-    <g transform="translate(491.6 104) scale(1.12)" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="0.0" y1="0.0" x2="0.0" y2="100.0"/>
-      <line x1="24.1" y1="41.3" x2="74.0" y2="0.0"/>
-      <line x1="24.1" y1="58.7" x2="74.0" y2="100.0"/>
-      <polyline points="110,100 149,0 188,100" fill="none"/>
-      <polyline points="188,0 227,100 266,0" fill="none"/>
-      <circle cx="339" cy="50" r="50" fill="none"/>
-      <path d="M409 0 475 100M475 0 409 100"/>
+    <g transform="translate(569.5 88)" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <polyline points="0,0 0,100 66,100"/>
+      <polyline points="94,0 130,52 166,0"/>
+      <line x1="130" y1="52" x2="130" y2="100"/>
+      <path d="M196 100 V0 H234 A26 26 0 0 1 234 52 H196 M230 52 L264 100"/>
+      <polyline points="292,100 331,0 370,100"/>
     </g>
   </g>
-  <g transform="translate(250 72) scale(0.171875)"><circle cx="425.4" cy="512.0" r="36" fill="#e8262d"/></g>
-  <g transform="translate(491.6 104) scale(1.12)"><circle cx="13.6" cy="50.0" r="5" fill="#e8262d"/></g>
+  <g transform="translate(335 72) scale(0.171875)"><circle cx="468" cy="604" r="40" fill="#e8262d"/></g>
+  <g transform="translate(569.5 88)"><circle cx="32" cy="68" r="6.5" fill="#e8262d"/></g>
+  <g transform="translate(569.5 216)" stroke="#9e9e9e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M0 20 L8 0 L16 20 M3.2 13.5 H12.8"/>
+    <path d="M88 0 V12 A8 8 0 0 0 104 12 V0"/>
+    <path d="M178 0 V20 H185 A10 10 0 0 0 185 0 Z"/>
+    <line x1="274" y1="0" x2="274" y2="20"/>
+    <circle cx="360" cy="10" r="10"/>
+  </g>
 </svg>

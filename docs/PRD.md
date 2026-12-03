@@ -1,4 +1,4 @@
-# Kavox Soundboard: Product Requirements
+# Lyra Audio: Product Requirements
 
 | | |
 |---|---|
@@ -12,7 +12,7 @@
 
 ## 1. Summary
 
-Kavox is a free desktop app that plays sound clips into your microphone, so people in Discord, games, OBS or any voice app hear them alongside your voice. You set up a grid of sounds, bind hotkeys, and press them mid-call.
+Lyra is a free desktop app that plays sound clips into your microphone, so people in Discord, games, OBS or any voice app hear them alongside your voice. You set up a grid of sounds, bind hotkeys, and press them mid-call.
 
 It covers what people use paid soundboard apps for, without a paywall, account or telemetry.
 
@@ -54,10 +54,10 @@ Users want one app that "just works": add sounds, press a key, friends hear it.
 
 ### 6.1 First run on Windows
 
-1. User installs Kavox and opens it.
+1. User installs Lyra and opens it.
 2. Setup wizard checks for a virtual cable (VB-CABLE or VoiceMeeter).
    - Not found: the wizard explains why it's needed, links to the official download, and waits. After install, it rechecks (a reboot may be needed).
-   - Found: it pre-selects "CABLE Input" as Kavox's output.
+   - Found: it pre-selects "CABLE Input" as Lyra's output.
 3. Wizard warns if the virtual cable became the Windows default playback device (a common side effect of installing it) and offers to open Sound settings.
 4. User picks their real mic and their headphones.
 5. Wizard plays a test sound and shows a level meter moving on the virtual mic.
@@ -65,7 +65,7 @@ Users want one app that "just works": add sounds, press a key, friends hear it.
 
 ### 6.2 Daily use
 
-1. Kavox starts minimized to the tray (optional autostart).
+1. Lyra starts minimized to the tray (optional autostart).
 2. In a call, the user presses a hotkey. Friends hear the sound; the user hears it through the monitor.
 3. User presses "Stop all" hotkey to cut every sound.
 
@@ -77,10 +77,10 @@ Users want one app that "just works": add sounds, press a key, friends hear it.
 
 ### 6.4 First run on Linux
 
-1. On launch, Kavox creates a virtual mic named **Kavox Mic**.
-2. User selects "Kavox Mic" as input in Discord.
-3. On Wayland where global hotkeys aren't available, Settings shows how to bind `kavoxctl play <sound>` in the compositor (for example Hyprland `bind = , F13, exec, kavoxctl play airhorn`).
-4. When Kavox quits, the virtual mic is removed.
+1. On launch, Lyra creates a virtual mic named **Lyra Mic**.
+2. User selects "Lyra Mic" as input in Discord.
+3. On Wayland where global hotkeys aren't available, Settings shows how to bind `lyractl play <sound>` in the compositor (for example Hyprland `bind = , F13, exec, lyractl play airhorn`).
+4. When Lyra quits, the virtual mic is removed.
 
 ## 7. Functional requirements
 
@@ -91,7 +91,7 @@ Priority: **P0** = required for v0.1, **P1** = v0.2, **P2** = later.
 | ID | Pri | Requirement | Acceptance criteria |
 |---|---|---|---|
 | LIB-1 | P0 | Import sounds via file picker and drag-and-drop | WAV, MP3, OGG Vorbis, FLAC import; unsupported files show a clear error and are skipped |
-| LIB-2 | P0 | Imported files are copied into Kavox's library folder | Moving or deleting the original file doesn't break the pad |
+| LIB-2 | P0 | Imported files are copied into Lyra's library folder | Moving or deleting the original file doesn't break the pad |
 | LIB-3 | P0 | Pads show in a grid with name and color | Grid reflows from 1 column (narrow window) to many |
 | LIB-4 | P0 | Edit pad: name, color, volume (0–200%), hotkey, retrigger mode | Changes save immediately and survive restart |
 | LIB-5 | P0 | Delete pad | File removed from library folder; hotkey unregistered |
@@ -99,7 +99,7 @@ Priority: **P0** = required for v0.1, **P1** = v0.2, **P2** = later.
 | LIB-7 | P0 | Search/filter pads by name | Filter updates as user types |
 | LIB-8 | P1 | Loudness normalization on import | Pads play at a similar perceived volume by default; user volume applies on top |
 | LIB-9 | P1 | Multiple boards (tabs) | User can create, rename, delete and switch boards |
-| LIB-10 | P1 | Export / import a board as a `.kavox` zip | Round-trip on another machine restores sounds and settings except hotkeys conflicts, which are reported |
+| LIB-10 | P1 | Export / import a board as a `.lyra` zip | Round-trip on another machine restores sounds and settings except hotkeys conflicts, which are reported |
 | LIB-11 | P2 | Trim start/end of a clip | Trim is non-destructive |
 | LIB-12 | P2 | AAC/M4A support | M4A files import |
 
@@ -119,14 +119,14 @@ Priority: **P0** = required for v0.1, **P1** = v0.2, **P2** = later.
 
 | ID | Pri | Requirement | Acceptance criteria |
 |---|---|---|---|
-| AUD-1 | P0 | Output sounds to a selected virtual device | Windows: any render device, auto-suggest VB-CABLE/VoiceMeeter. Linux: Kavox's own virtual mic |
+| AUD-1 | P0 | Output sounds to a selected virtual device | Windows: any render device, auto-suggest VB-CABLE/VoiceMeeter. Linux: Lyra's own virtual mic |
 | AUD-2 | P0 | Mic passthrough into the virtual device | User's voice is audible in Discord through the virtual mic; can be turned off |
 | AUD-3 | P0 | Monitor output to a selected device (headphones) | User hears sounds; mic is **not** monitored by default |
 | AUD-4 | P0 | Independent volumes: mic gain, sounds-to-mic, sounds-to-monitor | Each slider affects only its path |
 | AUD-5 | P0 | Mic mute toggle (with hotkey) | Muting mic still lets sounds through |
 | AUD-6 | P0 | Level meters for mic and virtual output | Meters update at ~30 fps |
-| AUD-7 | P0 | Device unplug/replug recovery | Unplugging the headset doesn't crash; Kavox reconnects when it returns or falls back to default and notifies |
-| AUD-8 | P1 | Push-to-talk assist (Windows) | While a sound plays, Kavox holds the user's Discord PTT key so the sound is transmitted |
+| AUD-7 | P0 | Device unplug/replug recovery | Unplugging the headset doesn't crash; Lyra reconnects when it returns or falls back to default and notifies |
+| AUD-8 | P1 | Push-to-talk assist (Windows) | While a sound plays, Lyra holds the user's Discord PTT key so the sound is transmitted |
 | AUD-9 | P2 | Mic noise gate | Optional gate with threshold slider |
 | AUD-10 | P1 | Voice changer (pitch only) | A Voice view lists preset voices (Chipmunk, Deep, Wobbly and others) plus a pitch dial of ±12 semitones; the changed mic goes to the virtual device. Switching voice glides instead of jumping, and turning it on or off doesn't click |
 | AUD-11 | P1 | "Hear myself" | Optional, off by default: plays the changed voice in the monitor output. Respects mic mute |
@@ -140,7 +140,7 @@ Priority: **P0** = required for v0.1, **P1** = v0.2, **P2** = later.
 | KEY-3 | P0 | Hotkey recorder UI | Press keys to record; Escape cancels; Backspace clears |
 | KEY-4 | P0 | Conflict detection | Same combo on two pads, or a combo the OS refuses, shows an error |
 | KEY-5 | P0 | Warn on risky bindings | Binding a plain letter/number key without modifiers shows a warning (it would be swallowed system-wide) |
-| KEY-6 | P0 | CLI control: `kavoxctl play <name or id>`, `kavoxctl stop`, `kavoxctl stop-all`, `kavoxctl mute` | Commands reach the running instance within 10 ms; used for Wayland compositor bindings and scripting |
+| KEY-6 | P0 | CLI control: `lyractl play <name or id>`, `lyractl stop`, `lyractl stop-all`, `lyractl mute` | Commands reach the running instance within 10 ms; used for Wayland compositor bindings and scripting |
 | KEY-7 | P1 | Wayland global shortcuts via the XDG GlobalShortcuts portal | Where the desktop supports it, hotkeys work without compositor config |
 | KEY-8 | P1 | Global hotkey per voice | Pressing it selects that voice and turns the changer on; pressing it again turns the changer off. Conflicts with pad and global hotkeys are rejected |
 
@@ -161,7 +161,7 @@ Priority: **P0** = required for v0.1, **P1** = v0.2, **P2** = later.
 
 | ID | Requirement | Target |
 |---|---|---|
-| NFR-1 | Trigger latency (hotkey press → audio leaves Kavox) | < 50 ms, p95 |
+| NFR-1 | Trigger latency (hotkey press → audio leaves Lyra) | < 50 ms, p95 |
 | NFR-2 | Mic passthrough added latency | < 40 ms, plus about 12 ms on average (25 ms at most) while the voice changer is on |
 | NFR-3 | CPU while idle in tray | < 1% of one core |
 | NFR-4 | CPU while playing 4 sounds + mic | < 5% of one core on a 4-year-old laptop |
@@ -178,7 +178,7 @@ Priority: **P0** = required for v0.1, **P1** = v0.2, **P2** = later.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ ▐█▌ Kavox      [Board: Main ▾]   🔍 Search…        ⚙  ─ □ ✕ │
+│ ▐█▌ Lyra      [Board: Main ▾]   🔍 Search…        ⚙  ─ □ ✕ │
 ├──────────────────────────────────────────────────────────────┤
 │ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐          │
 │ │ Airhorn  │ │ Bruh     │ │ Vine boom│ │ Applause │          │
@@ -213,19 +213,19 @@ Name, color swatches, volume slider with a preview button, hotkey recorder, retr
 ### 9.4 Empty and error states
 
 - No sounds: big drop zone with "Drop audio files here or click to add".
-- No virtual device (Windows): red banner "Kavox can't reach your voice apps yet" with a button to reopen the setup wizard.
-- Device lost: yellow banner naming the device and what Kavox fell back to.
+- No virtual device (Windows): red banner "Lyra can't reach your voice apps yet" with a button to reopen the setup wizard.
+- Device lost: yellow banner naming the device and what Lyra fell back to.
 
 ## 10. Dependencies and licensing
 
 | Dependency | Platform | Notes |
 |---|---|---|
-| **VB-CABLE** (VB-Audio) | Windows | Free (donationware). Its license doesn't allow bundling it in our installer without an agreement, so Kavox links to the official download page and detects it. Confirm current terms before release. |
+| **VB-CABLE** (VB-Audio) | Windows | Free (donationware). Its license doesn't allow bundling it in our installer without an agreement, so Lyra links to the official download page and detects it. Confirm current terms before release. |
 | VoiceMeeter (VB-Audio) | Windows | Supported as an alternative if already installed |
-| PipeWire (with pipewire-pulse) or PulseAudio | Linux | Kavox creates and removes its own virtual mic |
+| PipeWire (with pipewire-pulse) or PulseAudio | Linux | Lyra creates and removes its own virtual mic |
 | WebView2 runtime | Windows | Ships with Windows 11; the installer bootstraps it on Windows 10 if missing |
 
-Kavox's own license is still open (see §14).
+Lyra's own license is still open (see §14).
 
 ## 11. Risks and mitigations
 
@@ -233,7 +233,7 @@ Kavox's own license is still open (see §14).
 |---|---|---|
 | Users can't or won't install VB-CABLE | No sound reaches voice apps on Windows | Clear wizard with screenshots; support VoiceMeeter; evaluate an open-source signed virtual audio driver later (see TECH.md §14) |
 | VB-CABLE becomes the default playback device after install | All PC audio goes into the mic | Wizard detects and warns; status bar shows a warning while it's the case |
-| Discord noise suppression (Krisp) filters out sounds | Friends hear nothing or choppy sounds | Wizard and docs tell users to set noise suppression to None for the Kavox input |
+| Discord noise suppression (Krisp) filters out sounds | Friends hear nothing or choppy sounds | Wizard and docs tell users to set noise suppression to None for the Lyra input |
 | Discord voice activity threshold cuts quiet sounds | Sounds start late or cut off | Docs recommend a lower threshold; PTT assist (AUD-8) for PTT users |
 | Global hotkeys swallow keys system-wide | Binding "F" breaks typing | Warn on modifier-less bindings (KEY-5); suggest F13–F24 or numpad |
 | Wayland has no general global hotkey API | Hotkeys don't work on some Linux desktops | CLI control for compositor bindings (KEY-6); portal support (KEY-7) |
@@ -257,7 +257,7 @@ Trim, noise gate, M4A, localization (Bahasa Indonesia first), then more voice ef
 
 ## 13. Success metrics
 
-Kavox has no telemetry, so success is measured by tests and public signals:
+Lyra has no telemetry, so success is measured by tests and public signals:
 
 - **Performance:** NFR-1 to NFR-8 met in the benchmark suite and manual test matrix before each release.
 - **Setup:** 5 first-time testers on Windows complete setup unaided in under 5 minutes.
@@ -270,4 +270,4 @@ Kavox has no telemetry, so success is measured by tests and public signals:
 2. **Library storage:** copy files into the library (current plan) or reference them in place to save disk space?
 3. **Sound packs:** ship a few CC0 starter sounds so the board isn't empty on first run?
 4. **Own Windows driver:** worth pursuing later to remove the VB-CABLE step, given the code-signing cost and maintenance?
-5. **Name collisions:** check that "Kavox" isn't trademarked or taken by a similar app before the first public release.
+5. **Name collisions:** check that "Lyra" isn't trademarked or taken by a similar app before the first public release.

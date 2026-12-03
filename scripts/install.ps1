@@ -1,17 +1,17 @@
-# Builds Kavox from source and installs it for the current user (no admin rights needed).
+# Builds Lyra Audio from source and installs it for the current user (no admin rights needed).
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1               build and install
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -InstallDeps  first install Rust and C++ build tools with winget
-#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall    remove Kavox (your sounds and settings are kept)
+#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall    remove Lyra Audio (your sounds and settings are kept)
 param(
     [switch]$InstallDeps,
     [switch]$Uninstall
 )
 
 $ErrorActionPreference = 'Stop'
-$AppId = 'io.github.aitemaa.kavox'
-$InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Kavox'
-$Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Kavox.lnk'
+$AppId = 'io.github.aitemaa.lyra'
+$InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Lyra'
+$Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Lyra Audio.lnk'
 $Root = Split-Path -Parent $PSScriptRoot
 $MinRust = [version]'1.95'
 
@@ -41,10 +41,10 @@ function Remove-UserPath($Dir) {
     [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User')
 }
 
-function Stop-Kavox {
-    $running = Get-Process -Name kavox -ErrorAction SilentlyContinue
+function Stop-Lyra {
+    $running = Get-Process -Name lyra -ErrorAction SilentlyContinue
     if ($running) {
-        Say 'Quitting the running Kavox'
+        Say 'Quitting the running Lyra Audio'
         $running | Stop-Process -Force
         Start-Sleep -Seconds 1
     }
@@ -58,12 +58,12 @@ function Test-CppBuildTools {
 }
 
 if ($Uninstall) {
-    Stop-Kavox
+    Stop-Lyra
     Remove-Item $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item $Shortcut -Force -ErrorAction SilentlyContinue
     Remove-UserPath $InstallDir
-    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Kavox' -ErrorAction SilentlyContinue
-    Say 'Kavox removed.'
+    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Lyra' -ErrorAction SilentlyContinue
+    Say 'Lyra Audio removed.'
     Write-Host 'Your sounds and settings are still in:'
     Write-Host "  $(Join-Path $env:APPDATA $AppId)"
     Write-Host "  $(Join-Path $env:LOCALAPPDATA $AppId)"
@@ -95,29 +95,29 @@ if ($InstallDeps) {
 if (-not (Test-CppBuildTools)) { Die 'Visual Studio C++ build tools are missing. Run this script with -InstallDeps.' }
 if (-not (Has cargo)) { Die 'Rust is missing. Run this script with -InstallDeps, or get it from https://rustup.rs' }
 $rust = [version](((& rustc --version) -split ' ')[1] -replace '-.*$', '')
-if ($rust -lt $MinRust) { Die "Rust $rust is too old; Kavox needs $MinRust or newer. Run: rustup update stable" }
+if ($rust -lt $MinRust) { Die "Rust $rust is too old; Lyra Audio needs $MinRust or newer. Run: rustup update stable" }
 
-# VB-CABLE is how sounds reach voice apps; Kavox still runs without it, so only warn.
+# VB-CABLE is how sounds reach voice apps; Lyra Audio still runs without it, so only warn.
 $cable = Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*VB-Audio*' }
-if (-not $cable) { Warn 'VB-CABLE isn''t installed yet. Kavox will walk you through it, or get it now from https://vb-audio.com/Cable/' }
+if (-not $cable) { Warn 'VB-CABLE isn''t installed yet. Lyra Audio will walk you through it, or get it now from https://vb-audio.com/Cable/' }
 
 # Build.
 Push-Location $Root
 try {
-    Say 'Building Kavox and kavoxctl (the first build takes a minute)'
-    Run cargo @('build', '--release', '-p', 'kavox', '-p', 'kavoxctl')
+    Say 'Building Lyra Audio and lyractl (the first build takes a minute)'
+    Run cargo @('build', '--release', '-p', 'lyra', '-p', 'lyractl')
 }
 finally {
     Pop-Location
 }
 
 # Install.
-Stop-Kavox
+Stop-Lyra
 Say "Installing into $InstallDir"
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Copy-Item (Join-Path $Root 'target\release\kavox.exe') $InstallDir -Force
-Copy-Item (Join-Path $Root 'target\release\kavoxctl.exe') $InstallDir -Force
-$exe = Join-Path $InstallDir 'kavox.exe'
+Copy-Item (Join-Path $Root 'target\release\lyra.exe') $InstallDir -Force
+Copy-Item (Join-Path $Root 'target\release\lyractl.exe') $InstallDir -Force
+$exe = Join-Path $InstallDir 'lyra.exe'
 
 $shell = New-Object -ComObject WScript.Shell
 $link = $shell.CreateShortcut($Shortcut)
@@ -129,7 +129,7 @@ $link.Save()
 
 Add-UserPath $InstallDir
 
-Say 'Kavox is installed.'
-Write-Host '  Start it from the Start menu (search for Kavox).'
-Write-Host '  kavoxctl works in new terminal windows, e.g.: kavoxctl play airhorn'
+Say 'Lyra Audio is installed.'
+Write-Host '  Start it from the Start menu (search for Lyra Audio).'
+Write-Host '  lyractl works in new terminal windows, e.g.: lyractl play airhorn'
 Start-Process $exe
