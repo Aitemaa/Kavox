@@ -8,7 +8,7 @@ use lyra_core::Paths;
 pub const APP_ID: &str = "io.github.aitemaa.lyra";
 pub const AUTOSTART_FLAG: &str = "--autostart";
 pub const VB_CABLE_URL: &str = "https://vb-audio.com/Cable/";
-pub const REPO_URL: &str = "https://github.com/Aitemaa/Kavox";
+pub const REPO_URL: &str = "https://github.com/Aitemaa/Lyra";
 
 const ICON_PNG: &[u8] = include_bytes!("../../../assets/icons/64x64.png");
 

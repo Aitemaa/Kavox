@@ -121,8 +121,8 @@ There are no downloadable installers yet. The install scripts build Lyra Audio f
 2. Open PowerShell and run:
 
    ```powershell
-   git clone https://github.com/Aitemaa/Kavox.git
-   cd Kavox
+   git clone https://github.com/Aitemaa/Lyra.git
+   cd Lyra
    powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -InstallDeps
    ```
 
@@ -142,8 +142,8 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Uninstall
 ### Linux
 
 ```sh
-git clone https://github.com/Aitemaa/Kavox.git
-cd Kavox
+git clone https://github.com/Aitemaa/Lyra.git
+cd Lyra
 ./scripts/install.sh --deps
 ```
 
@@ -194,12 +194,12 @@ Lyra Audio is part of a six-app native Rust desktop suite by Ignatius Karel:
 
 | | App | CLI | Role |
 |---|---|---|---|
-| **K** | [Klio Pad](https://github.com/Aitemaa/Kadex) | `klio` | Instant native notepad & sticky notes |
-| **A** | [Argus Snap](https://github.com/Aitemaa/Kapix) | `argus` | Instant screenshot, annotation & OCR |
-| **R** | [Rhea Reel](https://github.com/Aitemaa/Karec) | `rhea` | Instant native replay & game clip recorder |
-| **E** | [Enki Darkroom](https://github.com/Aitemaa/Kalab) | `enki` | Instant native non-destructive photo editor |
+| **K** | [Klio Pad](https://github.com/Aitemaa/Klio) | `klio` | Instant native notepad & sticky notes |
+| **A** | [Argus Snap](https://github.com/Aitemaa/Argus) | `argus` | Instant screenshot, annotation & OCR |
+| **R** | [Rhea Reel](https://github.com/Aitemaa/Rhea) | `rhea` | Instant native replay & game clip recorder |
+| **E** | [Enki Darkroom](https://github.com/Aitemaa/Enki) | `enki` | Instant native non-destructive photo editor |
 | **L** | **Lyra Audio** *(this repo)* | `lyra` | Free native soundboard & voice changer |
-| **I** | [Iris Loupe](https://github.com/Aitemaa/Kalux) | `iris` | Instant native image viewer |
+| **I** | [Iris Loupe](https://github.com/Aitemaa/Iris) | `iris` | Instant native image viewer |
 
 ## Not a goal
 
